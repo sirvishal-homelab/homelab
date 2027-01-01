@@ -83,3 +83,9 @@ class FakeHub:
         self.containers["items"] = [
             c for c in self.containers["items"] if not (c["system"] == sid and c["name"] == name)
         ]
+
+    def remove_system(self, name: str) -> None:
+        """Deleted from Beszel (by hand or by automation): the system and its containers go."""
+        sid = next(s["id"] for s in self.systems["items"] if s["name"] == name)
+        self.systems["items"] = [s for s in self.systems["items"] if s["id"] != sid]
+        self.containers["items"] = [c for c in self.containers["items"] if c["system"] != sid]

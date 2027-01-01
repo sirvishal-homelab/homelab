@@ -116,6 +116,29 @@ def sync_systems(conn: sqlite3.Connection, systems: list[tuple[str, str]]) -> No
     conn.commit()
 
 
+def forget_removed_systems(conn: sqlite3.Connection, present_ids: set[str]) -> tuple[int, int]:
+    """Drop what the app remembers about systems that are no longer in Beszel.
+
+    Their containers stop being "expected" (no "container gone" alert for a system that was
+    deleted on purpose, e.g. by automation), and non-focus systems leave the settings page.
+    A focus system is kept so the screen shows it as NOT FOUND until the owner unticks it.
+    Returns (containers forgotten, systems forgotten). Does nothing for an empty list: a hub
+    that suddenly reports no systems at all is more likely broken than empty.
+    """
+    if not present_ids:
+        return 0, 0
+    marks = ",".join("?" * len(present_ids))
+    ids = sorted(present_ids)
+    with conn:
+        containers = conn.execute(
+            f"DELETE FROM known_containers WHERE system_id NOT IN ({marks})", ids
+        ).rowcount
+        systems = conn.execute(
+            f"DELETE FROM systems WHERE focus_order IS NULL AND beszel_id NOT IN ({marks})", ids
+        ).rowcount
+    return containers, systems
+
+
 def list_systems(conn: sqlite3.Connection) -> list[SystemPrefs]:
     rows = conn.execute(
         "SELECT beszel_id, beszel_name, display_name, focus_order, ignore_alerts, last_seen "

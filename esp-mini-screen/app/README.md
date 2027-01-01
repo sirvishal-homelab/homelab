@@ -6,7 +6,10 @@ Design: `../docs/05-design.md`. Install and upgrade: `../docs/07-install-and-upg
 **Version 0.5 (slice S-4b):** live overview from Beszel, alert cards, a settings page at `/`
 (focus systems, display names, ignore alerts, containers that may stop, timing, thresholds,
 update dots on/off, preview, Push now), and a pending-updates dot after focus names (red:
-security, amber: other; ADR-0004). Remaining: S-5 (operate and verify).
+security, amber: other; ADR-0004).
+
+**Version 0.6 (slice S-4c):** systems deleted from Beszel are forgotten with their containers
+(ADR-0005). Remaining: S-5 (operate and verify).
 
 ## Layout
 

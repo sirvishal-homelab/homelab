@@ -78,3 +78,26 @@ def test_clear_push_hash(migrated):
         repo.record_push(c, ok=True, frame_hash="abc")
         repo.clear_push_hash(c)
         assert repo.get_push_state(c).last_hash is None
+
+
+def test_forget_removed_systems(migrated):
+    with connect(migrated) as c:
+        repo.sync_systems(c, SYSTEMS)
+        repo.save_system_prefs(c, {"id-a": (1, None, False), "id-v": (None, "VM", True)})
+        repo.save_container_memory(
+            c, {("id-a", "web"): 0, ("id-d", "dns"): 0, ("id-v", "app"): 1, ("id-v", "db"): 0}
+        )
+        present = {"id-b", "id-n", "id-d"}  # node-a (focus) and vm-1 deleted from Beszel
+        assert repo.forget_removed_systems(c, present) == (3, 1)
+        assert {k.name for k in repo.list_containers(c)} == {"dns"}
+        left = {p.beszel_id for p in repo.list_systems(c)}
+        assert left == {"id-a", "id-b", "id-n", "id-d"}  # focus node-a kept (NOT FOUND row)
+        assert repo.forget_removed_systems(c, present) == (0, 0)
+
+
+def test_forget_removed_systems_ignores_empty_hub(migrated):
+    with connect(migrated) as c:
+        repo.sync_systems(c, SYSTEMS)
+        repo.save_container_memory(c, {("id-d", "web"): 0})
+        assert repo.forget_removed_systems(c, set()) == (0, 0)
+        assert len(repo.list_containers(c)) == 1

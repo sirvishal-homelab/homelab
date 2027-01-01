@@ -149,6 +149,11 @@ class Runner:
 
         with contextlib.closing(db.connect(self.settings.db_path)) as conn:
             repo.sync_systems(conn, [(s.id, s.name) for s in snap.systems])
+            gone_c, gone_s = repo.forget_removed_systems(conn, {s.id for s in snap.systems})
+            if gone_c or gone_s:
+                log.info(
+                    "forgot %d container(s) and %d system(s) no longer in Beszel", gone_c, gone_s
+                )
             if repo.seed_focus_by_name(conn, self.settings.focus_systems):
                 log.info("focus systems moved from FOCUS_SYSTEMS (.env) to the settings page")
             focus = repo.focus_ids(conn)

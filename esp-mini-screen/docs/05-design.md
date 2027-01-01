@@ -93,6 +93,9 @@ Alert "since" times are kept in memory: a restart restarts the clock.
 **Expected containers:** every container seen running is remembered in `known_containers`
 (system, name, last_seen). One that disappears for 2 consecutive polls is "down" until it
 returns or is dismissed on the Settings page ("forget"), or is ticked "allowed to stop".
+**Deleted systems (F-19, 0.6.0):** after each good read, containers of systems no longer in
+Beszel are dropped from `known_containers`, and such systems leave `systems` unless they are a
+focus system (kept, drawn NOT FOUND). Skipped when Beszel reports no systems at all (ADR-0005).
 Tiles: Containers = running / expected; Other systems = up / non-paused systems that are not focus rows, with "n paused" beside it.
 
 ## 5. Screens
