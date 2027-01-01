@@ -18,7 +18,7 @@ flowchart LR
 | 1 Verify device | `03-device-api.md` (upload and set verified on V9.0.50) | Done 2026-11-14 |
 | 2 Requirements | `04-requirements.md` | Agreed 2026-11-14 |
 | 3 Design and plan | `05`, `06`, `07`, ADR-0001 to 0003 | Signed off 2026-11-15 |
-| 4 Build | Slices below | S-0 to S-4b done (0.5.0 installed); S-5 next |
+| 4 Build | Slices below | S-0 to S-4b done (0.5.0 installed); S-4c built (0.6.0); S-5 next |
 
 ## Gate checklist (all must be ticked before any code in `app/`)
 
@@ -88,6 +88,13 @@ Each slice ends with a check on the real screen or the real hub. Each is one pul
   2026-11-21) and the dot clears within an hour of running the updates.
 - Verified 2026-11-21: `systemctl restart beszel-agent` after updating re-runs the check, so the
   dot clears within a minute instead of waiting for the hourly check.
+
+### S-4c Forget deleted systems: **built 2027-01-01** (0.6.0; F-19, ADR-0005)
+
+- After each good Beszel read, forget containers of systems that are no longer in Beszel, and
+  drop those systems from the settings page unless they are a focus system.
+- **Done when:** a system deleted by the registration automation leaves no "container gone"
+  card and no entry under "Remove containers that are gone for good".
 
 ### S-5 Operate
 

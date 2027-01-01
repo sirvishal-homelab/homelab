@@ -342,3 +342,25 @@ def test_preview_frames_kept(tmp_path):
     assert runner.last_overview[:2] == b"\xff\xd8"
     assert runner.last_alert[:2] == b"\xff\xd8"
     assert runner.last_states  # for the settings page
+
+
+def test_system_deleted_from_beszel_forgets_its_containers(tmp_path):
+    """Automation registers and deletes systems: no "container gone" alert for those."""
+    hub, screen, clock = FakeHub(), FakeScreen(), Clock()
+
+    def world(i):
+        clock.advance()
+        if i == 0:
+            hub.remove_system("docker-host")
+
+    with screen.serve() as url:
+        s = setup(tmp_path, url)
+        runner = Runner(s, now=clock, beszel_transport=hub.transport)
+        run_ticks(runner, clock, 4, between=world)
+        with contextlib.closing(db.connect(s.db_path)) as conn:
+            names = {p.beszel_name for p in repo.list_systems(conn)}
+            containers = repo.list_containers(conn)
+    assert runner.last_status.down_containers == ()
+    assert runner.plan.card is None
+    assert "docker-host" not in names
+    assert containers and all(k.system_name != "docker-host" for k in containers)

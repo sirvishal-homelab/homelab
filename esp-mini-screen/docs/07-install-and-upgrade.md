@@ -78,6 +78,12 @@ curl -s http://localhost:8081/healthz     # "status":"ok"; "screen": {"last_resu
 docker compose logs --tail=50 esp-screen  # migrations applied, "start-up frame shown on the screen"
 ```
 
+**After S-4c (0.6.0):** no `.env` change. Systems deleted from Beszel are forgotten on the next
+read: their containers stop counting as expected and leave the "Remove containers that are gone
+for good" list, and the log says `forgot N container(s) and M system(s) no longer in Beszel`.
+Containers already listed there for deleted systems (left by 0.5.0) clear on the first read after
+the upgrade. A deleted **focus** system still shows as NOT FOUND: untick it on the settings page.
+
 **After S-4b (0.5.0):** no `.env` change. A small dot appears after a focus system's name when
 Beszel reports pending OS updates for it: red for security updates, amber for others. To check:
 update one of those systems (`apt update && apt full-upgrade`); the agent re-checks hourly, so the
