@@ -79,8 +79,8 @@ docker compose logs --tail=50 esp-screen  # migrations applied, "start-up frame 
 ```
 
 **After S-4d (0.7.0):** no `.env` change, no migration. On the settings page, Tuning, fill in
-"Ignore containers" with the image or name pattern of short-lived job containers (for example
-`myjob:local, myjob-*`) and Save. Then click "Forget all" under "Remove containers that are gone
+"Ignore containers" with the image or name pattern of short-lived job containers, limited to the
+system that runs them (for example `myjob:local on ci-host, myjob-* on ci-host`) and Save. Then click "Forget all" under "Remove containers that are gone
 for good" once, to clear the job containers remembered before the upgrade. To check: start a job
 container; it should not change the Containers tile or appear in the gone list.
 

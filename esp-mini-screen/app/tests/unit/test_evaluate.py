@@ -8,6 +8,7 @@ from esp_screen.domain.evaluate import (
     evaluate,
     find_focus,
     level,
+    parse_ignore_rule,
     remember,
     split_ignored,
 )
@@ -170,3 +171,27 @@ def test_split_ignored_by_image_or_name():
 
 def test_image_is_not_part_of_the_container_key():
     assert Container("s1", "web", "nginx:1") == Container("s1", "web", "nginx:2")
+
+
+def test_ignore_rule_can_be_limited_to_one_system():
+    names = {"s1": "automation", "s2": "docker-host"}
+    job1 = Container("s1", "labjob-reap-x7k2p9", "labjob:local")
+    old1 = Container("s1", "wonderful_lalande", "labjob:local")
+    job2 = Container("s2", "labjob-reap-aaaaaa", "labjob:local")
+    rules = ["labjob:local on Automation", "labjob-* on automation"]
+    kept, ignored = split_ignored([job1, old1, job2], rules, names)
+    assert ignored == (job1, old1) and kept == (job2,)  # system name in any case
+
+
+@pytest.mark.parametrize(
+    "rule, expected",
+    [
+        ("labjob:local on automation", ("labjob:local", "automation")),
+        ("labjob:local", ("labjob:local", None)),
+        ("  a b on  on host ", ("a b on", "host")),
+        (" on host", ("on host", None)),
+        ("img on ", ("img on", None)),
+    ],
+)
+def test_parse_ignore_rule(rule, expected):
+    assert parse_ignore_rule(rule) == expected

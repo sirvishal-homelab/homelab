@@ -109,8 +109,8 @@
       <input type="text" id="device_url" name="device_url" value="{{ device_url }}" placeholder="http://192.0.2.10" style="max-width:220px">
       <label for="show_updates">Update dot after focus names <span class="note">(amber: updates, red: security)</span></label>
       <input type="checkbox" id="show_updates" name="show_updates" value="1" {% if show_updates %}checked{% endif %}>
-      <label for="ignore_images">Ignore containers <span class="note">(image or name, comma separated, * wildcard: myjob:local, myjob-*)</span></label>
-      <input type="text" id="ignore_images" name="ignore_images" value="{{ ignore_images }}" placeholder="myjob:local" style="max-width:220px">
+      <label for="ignore_containers">Ignore containers <span class="note">(image or name, * wildcard, optional "on &lt;system&gt;"; comma separated)</span></label>
+      <input type="text" id="ignore_containers" name="ignore_containers" value="{{ ignore_containers }}" placeholder="myjob:local on ci-host" style="max-width:260px">
     </section>
 
     <div class="row-actions"><button type="submit">Save</button></div>

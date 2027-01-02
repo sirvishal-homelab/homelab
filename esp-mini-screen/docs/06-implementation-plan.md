@@ -98,7 +98,8 @@ Each slice ends with a check on the real screen or the real hub. Each is one pul
 
 ### S-4d Ignore short-lived containers: **built 2027-01-02** (0.7.0; F-20, ADR-0006)
 
-- "Ignore containers" under Tuning: image or container names, comma separated, `*` wildcards.
+- "Ignore containers" under Tuning: rules of image or container-name patterns (`*` wildcards),
+  comma separated, each optionally limited to one system with ` on <system>`.
   Matching containers are never expected or counted; ones learned before are forgotten.
 - "Forget all N" button on the gone-containers list, for clearing what is already there.
 - **Done when:** the CI runner's job containers start and finish without a card, the Containers

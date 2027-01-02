@@ -106,7 +106,7 @@ def to_container(rec: dict) -> Container:
     return Container(
         system_id=_need(rec, "system", str, where),
         name=_need(rec, "name", str, where),
-        image=image if isinstance(image, str) else "",  # optional: only for ignore_images
+        image=image if isinstance(image, str) else "",  # optional: only for ignore_containers
     )
 
 

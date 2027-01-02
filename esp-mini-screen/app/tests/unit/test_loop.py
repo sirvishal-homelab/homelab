@@ -387,7 +387,7 @@ def test_ignored_image_is_never_expected(tmp_path):
 
     with screen.serve() as url:
         s = setup(tmp_path, url)
-        _set(s, "ignore_images", ["app-a:local"])
+        _set(s, "ignore_containers", ["app-a:local"])
         runner = Runner(s, now=clock, beszel_transport=hub.transport)
         run_ticks(runner, clock, 4, between=world)
         assert "app-a" not in _known(s)
@@ -403,9 +403,25 @@ def test_container_learned_before_the_ignore_is_forgotten_when_seen(tmp_path):
         run_ticks(runner, clock, 1)
         assert "app-a" in _known(s)
         total = runner.last_status.containers.total
-        _set(s, "ignore_images", ["app-*"])  # matches by name too
+        _set(s, "ignore_containers", ["app-*"])  # matches by name too
         runner = Runner(s, now=clock, beszel_transport=hub.transport)
         clock.advance()
         run_ticks(runner, clock, 1)
         assert "app-a" not in _known(s)
     assert runner.last_status.containers.total < total
+
+
+def test_ignore_rule_limited_to_one_system(tmp_path):
+    hub, screen, clock = FakeHub(), FakeScreen(), Clock()
+
+    def world(i):
+        clock.advance()
+        if i == 0:
+            hub.remove_container("docker-host", "app-a")
+
+    with screen.serve() as url:
+        s = setup(tmp_path, url)
+        _set(s, "ignore_containers", ["app-a on some-other-host"])
+        runner = Runner(s, now=clock, beszel_transport=hub.transport)
+        run_ticks(runner, clock, 4, between=world)
+    assert runner.last_status.down_containers == ("docker-host/app-a",)  # rule did not apply

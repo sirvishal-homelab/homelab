@@ -42,7 +42,7 @@ A paused system keeps zeroed `info` and an old `updated`.
 | `status` | Docker status text | `Up 4 days` |
 | `health` | Number; `2` on every container seen (meaning not yet confirmed) | `2` |
 | `cpu`, `memory` | CPU %, memory MB | `0.54`, `27.54` |
-| `image` | Image the container runs, e.g. `app-a:local`. Optional in the app: used only to match `ignore_images` (F-20) | `nickfedor/watchtower:latest` |
+| `image` | Image the container runs, e.g. `app-a:local`. Optional in the app: used only to match `ignore_containers` (F-20) | `nickfedor/watchtower:latest` |
 | `ports`, `updatable` | Not used | |
 
 **Corrected 2026-11-15 (live test):** a stopped container is **not** removed at once. Its record

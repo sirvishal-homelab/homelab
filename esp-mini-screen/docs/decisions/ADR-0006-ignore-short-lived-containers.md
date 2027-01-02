@@ -10,9 +10,11 @@ sees running (F-6), so each job became an "expected" container that then went mi
 ADR-0005 does not help: the system stays in Beszel, only its containers come and go.
 
 ## Decision
-- A settings-page list `ignore_images` of patterns (shell-style `*` wildcards, case-sensitive),
-  each matched against the container's **image** (Beszel `image`) **and name**. Image catches
-  jobs whatever Docker names them; name catches a naming scheme (e.g. `myjob-*`).
+- A settings-page list `ignore_containers` of rules. Each rule is a pattern (shell-style `*`
+  wildcards, case-sensitive) matched against the container's **image** (Beszel `image`) **and
+  name**. Image catches jobs whatever Docker names them; name catches a naming scheme (e.g.
+  `myjob-*`). A rule can end in ` on <system>` (Beszel system name, any case) so it applies to
+  that system only (owner: "on the runner's system only"); without it, it applies everywhere.
 - Matching containers are removed from the snapshot before the expected-container rule: never
   learned, never counted in the Containers tile, never an alert.
 - A matching container already in memory (learned before the pattern was set) is forgotten the
@@ -32,5 +34,7 @@ ADR-0005 does not help: the system stays in Beszel, only its containers come and
 - Only learn containers seen running for N reads: delays watching real new containers and
   still catches longer jobs.
 - Ignore a whole system's containers: that system also runs containers worth watching.
+- A per-system column on the Systems table: a migration; the ` on <system>` suffix covers it.
+- Rule keyed by system id: ids are not shown on the page; names are what the owner sees.
 - Store the image in `known_containers` so old rows can be matched: a migration for a one-time
   clean-up that "Forget all" already covers.

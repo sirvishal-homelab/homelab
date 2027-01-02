@@ -164,7 +164,9 @@ class Runner:
                 log.info("focus systems moved from FOCUS_SYSTEMS (.env) to the settings page")
             focus = repo.focus_ids(conn)
             kept, ignored = split_ignored(
-                snap.containers, repo.get_setting(conn, "ignore_images", [])
+                snap.containers,
+                repo.get_setting(conn, "ignore_containers", []),
+                {s.id: s.name for s in snap.systems},
             )
             if ignored:  # e.g. CI job containers: never expected, and dropped if learned before
                 repo.forget_containers(conn, {(c.system_id, c.name) for c in ignored})

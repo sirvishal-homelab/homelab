@@ -80,21 +80,38 @@ def row_for(
     )
 
 
-def split_ignored(
-    containers: Sequence[Container], patterns: Sequence[str]
-) -> tuple[tuple[Container, ...], tuple[Container, ...]]:
-    """(kept, ignored): containers whose image or name matches a pattern are never learned
-    or counted.
+def parse_ignore_rule(rule: str) -> tuple[str, str | None]:
+    """ "labctl:local on automation" -> ("labctl:local", "automation"); no " on " -> any system."""
+    pattern, sep, system = rule.strip().rpartition(" on ")
+    if not sep or not pattern.strip() or not system.strip():
+        return rule.strip(), None
+    return pattern.strip(), system.strip()
 
-    For short-lived containers, e.g. CI jobs started from a local image. Patterns are exact
-    names or shell-style wildcards, matched against the image (`myjob:local`, `*:local`) and
-    the container name (`myjob-*`); case-sensitive, like Docker.
+
+def split_ignored(
+    containers: Sequence[Container],
+    rules: Sequence[str],
+    system_names: Mapping[str, str] | None = None,
+) -> tuple[tuple[Container, ...], tuple[Container, ...]]:
+    """(kept, ignored): ignored containers are never learned, counted or reported missing.
+
+    For short-lived containers such as CI jobs. A rule is a shell-style pattern matched against
+    the container's image or its name (`labctl:local`, `labctl-*`), optionally limited to one
+    system by its Beszel name (`labctl:local on automation`, any case). Patterns are
+    case-sensitive, like Docker names.
     """
-    if not patterns:
+    parsed = [parse_ignore_rule(r) for r in rules if r.strip()]
+    if not parsed:
         return tuple(containers), ()
+    names = {k: v.casefold() for k, v in (system_names or {}).items()}
     kept, ignored = [], []
     for c in containers:
-        hit = any(fnmatchcase(c.name, p) or (c.image and fnmatchcase(c.image, p)) for p in patterns)
+        here = names.get(c.system_id)
+        hit = any(
+            (system is None or system.casefold() == here)
+            and ((c.image and fnmatchcase(c.image, pattern)) or fnmatchcase(c.name, pattern))
+            for pattern, system in parsed
+        )
         (ignored if hit else kept).append(c)
     return tuple(kept), tuple(ignored)
 

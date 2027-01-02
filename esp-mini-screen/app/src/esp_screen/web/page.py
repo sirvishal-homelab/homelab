@@ -79,5 +79,5 @@ def render(
         values={k: repo.get_setting(conn, k, d) for k, d in DEFAULTS.items()},
         device_url=repo.get_setting(conn, "device_url", ""),
         show_updates=bool(repo.get_setting(conn, "show_updates", True)),
-        ignore_images=", ".join(repo.get_setting(conn, "ignore_images", [])),
+        ignore_containers=", ".join(repo.get_setting(conn, "ignore_containers", [])),
     )
