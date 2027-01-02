@@ -1,3 +1,3 @@
 """ESP Mini Screen: a Beszel-fed homelab status image for a GeekMagic SmallTV-Ultra."""
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"

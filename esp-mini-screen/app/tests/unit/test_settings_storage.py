@@ -101,3 +101,12 @@ def test_forget_removed_systems_ignores_empty_hub(migrated):
         repo.save_container_memory(c, {("id-d", "web"): 0})
         assert repo.forget_removed_systems(c, set()) == (0, 0)
         assert len(repo.list_containers(c)) == 1
+
+
+def test_forget_gone_containers_keeps_running_ones(migrated):
+    with connect(migrated) as c:
+        repo.sync_systems(c, SYSTEMS)
+        repo.save_container_memory(c, {("id-d", "web"): 0, ("id-d", "a"): 2, ("id-v", "b"): 9})
+        assert repo.forget_gone_containers(c) == 2
+        assert [k.name for k in repo.list_containers(c)] == ["web"]
+        assert repo.forget_containers(c, {("id-d", "web"), ("id-d", "nope")}) == 1

@@ -15,7 +15,7 @@ import contextlib
 import logging
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
@@ -26,7 +26,13 @@ from esp_screen.beszel.client import BeszelClient, BeszelDataError, BeszelError
 from esp_screen.config import Settings
 from esp_screen.device.client import DeviceError, ScreenClient
 from esp_screen.domain.alerts import Card, alerts_for, card_for, track_since
-from esp_screen.domain.evaluate import ContainerMemory, Thresholds, evaluate, remember
+from esp_screen.domain.evaluate import (
+    ContainerMemory,
+    Thresholds,
+    evaluate,
+    remember,
+    split_ignored,
+)
 from esp_screen.domain.model import Status, SystemState
 from esp_screen.render import frames
 from esp_screen.storage import db, repo
@@ -157,6 +163,14 @@ class Runner:
             if repo.seed_focus_by_name(conn, self.settings.focus_systems):
                 log.info("focus systems moved from FOCUS_SYSTEMS (.env) to the settings page")
             focus = repo.focus_ids(conn)
+            kept, ignored = split_ignored(
+                snap.containers,
+                repo.get_setting(conn, "ignore_containers", []),
+                {s.id: s.name for s in snap.systems},
+            )
+            if ignored:  # e.g. CI job containers: never expected, and dropped if learned before
+                repo.forget_containers(conn, {(c.system_id, c.name) for c in ignored})
+                snap = replace(snap, containers=kept)
             memory, allowed = repo.load_container_memory(conn)
             not_up = {s.id for s in snap.systems if s.state is not SystemState.UP}
             nxt = remember(ContainerMemory(memory, allowed), snap.containers, not_up)

@@ -8,7 +8,9 @@ from esp_screen.domain.evaluate import (
     evaluate,
     find_focus,
     level,
+    parse_ignore_rule,
     remember,
+    split_ignored,
 )
 from esp_screen.domain.model import (
     Container,
@@ -155,3 +157,41 @@ def test_update_dot_only_on_up_rows_and_can_be_turned_off():
 def test_pending_updates_never_raise_an_alert():
     st = evaluate(snapshot([sys("a", updates=(9, 9)), sys("b", updates=(9, 9))]), ["a"], {})
     assert st.down_systems == () and st.others.level is Level.OK
+
+
+def test_split_ignored_by_image_or_name():
+    job_img = Container("s1", "eager_torvalds", "labjob:local")
+    job_name = Container("s1", "labjob-reap-x7k2p9", "")
+    web = Container("s1", "web", "nginx:latest")
+    kept, ignored = split_ignored([job_img, job_name, web], ["labjob:local", "labjob-*"])
+    assert kept == (web,) and ignored == (job_img, job_name)
+    assert split_ignored([web], []) == ((web,), ())
+    assert split_ignored([web], ["*:local", "Web"]) == ((web,), ())  # case-sensitive
+
+
+def test_image_is_not_part_of_the_container_key():
+    assert Container("s1", "web", "nginx:1") == Container("s1", "web", "nginx:2")
+
+
+def test_ignore_rule_can_be_limited_to_one_system():
+    names = {"s1": "automation", "s2": "docker-host"}
+    job1 = Container("s1", "labjob-reap-x7k2p9", "labjob:local")
+    old1 = Container("s1", "wonderful_lalande", "labjob:local")
+    job2 = Container("s2", "labjob-reap-aaaaaa", "labjob:local")
+    rules = ["labjob:local on Automation", "labjob-* on automation"]
+    kept, ignored = split_ignored([job1, old1, job2], rules, names)
+    assert ignored == (job1, old1) and kept == (job2,)  # system name in any case
+
+
+@pytest.mark.parametrize(
+    "rule, expected",
+    [
+        ("labjob:local on automation", ("labjob:local", "automation")),
+        ("labjob:local", ("labjob:local", None)),
+        ("  a b on  on host ", ("a b on", "host")),
+        (" on host", ("on host", None)),
+        ("img on ", ("img on", None)),
+    ],
+)
+def test_parse_ignore_rule(rule, expected):
+    assert parse_ignore_rule(rule) == expected

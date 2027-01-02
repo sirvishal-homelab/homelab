@@ -9,7 +9,10 @@ update dots on/off, preview, Push now), and a pending-updates dot after focus na
 security, amber: other; ADR-0004).
 
 **Version 0.6 (slice S-4c):** systems deleted from Beszel are forgotten with their containers
-(ADR-0005). Remaining: S-5 (operate and verify).
+(ADR-0005).
+
+**Version 0.7 (slice S-4d):** "Ignore containers" (image or name patterns) for short-lived job
+containers, and "Forget all" for the gone list (ADR-0006). Remaining: S-5 (operate and verify).
 
 ## Layout
 

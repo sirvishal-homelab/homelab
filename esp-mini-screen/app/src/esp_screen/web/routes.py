@@ -73,6 +73,7 @@ def build_router(settings: Settings, app_state) -> APIRouter:
                 repo.set_setting(c, key, value)
             repo.set_setting(c, "device_url", parsed.device_url)
             repo.set_setting(c, "show_updates", parsed.show_updates)
+            repo.set_setting(c, "ignore_containers", parsed.ignore_containers)
             repo.save_system_prefs(c, parsed.systems)
             repo.save_allowed_to_stop(c, parsed.allowed)
             repo.set_setting(c, "focus_seeded", True)  # the page now owns the focus systems
@@ -100,6 +101,15 @@ def build_router(settings: Settings, app_state) -> APIRouter:
             r = runner()
             if r is not None:
                 r.request_refresh()
+        return RedirectResponse("/?forgot=1", status_code=303)
+
+    @router.post("/containers/forget-gone")
+    async def forget_gone() -> Response:
+        with conn() as c:
+            repo.forget_gone_containers(c)
+        r = runner()
+        if r is not None:
+            r.request_refresh()
         return RedirectResponse("/?forgot=1", status_code=303)
 
     @router.get("/preview.jpg")

@@ -85,3 +85,18 @@ def test_allowed_containers():
 def test_update_dot_checkbox():
     assert parse(form(), SYSTEMS).show_updates is False  # unticked boxes are not sent
     assert parse(form(show_updates="1"), SYSTEMS).show_updates is True
+
+
+def test_ignore_containers_list():
+    parsed = parse(form(ignore_containers=" labjob:local, labjob-* ,,labjob:local"), SYSTEMS)
+    assert parsed.ignore_containers == ["labjob:local", "labjob-*"]
+    assert parse(form(), SYSTEMS).ignore_containers == []
+    many = ",".join(f"img{i}" for i in range(21))
+    assert not parse(form(ignore_containers=many), SYSTEMS).ok
+
+
+def test_ignore_rules_keep_system_and_collapse_spaces():
+    parsed = parse(
+        form(ignore_containers="labjob:local   on automation\nlabjob-* on automation"), SYSTEMS
+    )
+    assert parsed.ignore_containers == ["labjob:local on automation", "labjob-* on automation"]

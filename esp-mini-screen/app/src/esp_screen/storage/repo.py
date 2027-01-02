@@ -245,6 +245,19 @@ def save_allowed_to_stop(conn: sqlite3.Connection, allowed: set[tuple[str, str]]
         )
 
 
+def forget_containers(conn: sqlite3.Connection, keys: set[tuple[str, str]]) -> int:
+    with conn:
+        return conn.executemany(
+            "DELETE FROM known_containers WHERE system_id = ? AND name = ?", sorted(keys)
+        ).rowcount
+
+
+def forget_gone_containers(conn: sqlite3.Connection) -> int:
+    """Forget every container the settings page lists as gone (missing at least one read)."""
+    with conn:
+        return conn.execute("DELETE FROM known_containers WHERE missing_polls > 0").rowcount
+
+
 def forget_container(conn: sqlite3.Connection, system_id: str, name: str) -> bool:
     with conn:
         cur = conn.execute(

@@ -30,6 +30,7 @@ class System:
 class Container:
     system_id: str
     name: str  # key is system_id + name: Docker ids change when a container is recreated
+    image: str = field(default="", compare=False)  # e.g. "nginx:latest"; for ignore_containers
 
 
 @dataclass(frozen=True)

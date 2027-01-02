@@ -9,6 +9,7 @@ One file per decision. Status values: **Proposed**, **Accepted**, **Superseded**
 | 0003 | Settings in SQLite, edited on a small web page | Accepted 2026-11-15 |
 | 0004 | Pending-updates dot from Beszel's package-update counts | Accepted 2026-11-21 |
 | 0005 | Forget systems that are deleted from Beszel | Accepted 2027-01-01 |
+| 0006 | Ignore short-lived containers by image or name | Accepted 2027-01-02 |
 
 Template:
 
