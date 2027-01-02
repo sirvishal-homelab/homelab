@@ -1,7 +1,8 @@
 """Settings form: parse and validate (pure; no web framework, so it is tested everywhere).
 
 Field names: `pos_<id>` (""/1-4), `name_<id>`, `ignore_<id>` per system; `allow` (repeated,
-"<system_id>:<container>") for containers allowed to stop; `show_updates` (checkbox); plus the
+"<system_id>:<container>") for containers allowed to stop; `show_updates` (checkbox);
+`ignore_images` (image or container names, comma or line separated, `*` wildcards); plus the
 tuning fields below.
 """
 
@@ -22,6 +23,8 @@ NUMBERS: dict[str, tuple[str, int, int]] = {
 }
 MAX_FOCUS = 4
 MAX_NAME = 20
+MAX_IMAGES = 20
+MAX_IMAGE = 200
 _CONTAINER = re.compile(r"^([A-Za-z0-9_-]+):([A-Za-z0-9][A-Za-z0-9_.-]*)$")
 
 
@@ -30,6 +33,7 @@ class ParsedSettings:
     numbers: dict[str, int] = field(default_factory=dict)
     device_url: str = ""
     show_updates: bool = True
+    ignore_images: list[str] = field(default_factory=list)
     systems: dict[str, tuple[int | None, str | None, bool]] = field(default_factory=dict)
     allowed: set[tuple[str, str]] = field(default_factory=set)
     errors: list[str] = field(default_factory=list)
@@ -71,6 +75,10 @@ def parse(form: dict[str, list[str]], known_systems: set[str]) -> ParsedSettings
             out.errors.append("Screen address: use http://<address> (the screen has no https)")
     out.device_url = url
     out.show_updates = _one(form, "show_updates") in ("1", "on", "true")
+    images = [p.strip() for p in _one(form, "ignore_images").replace("\n", ",").split(",")]
+    out.ignore_images = list(dict.fromkeys(p[:MAX_IMAGE] for p in images if p))
+    if len(out.ignore_images) > MAX_IMAGES:
+        out.errors.append(f"Ignore containers: at most {MAX_IMAGES} entries")
 
     positions: dict[int, str] = {}
     for sid in sorted(known_systems):

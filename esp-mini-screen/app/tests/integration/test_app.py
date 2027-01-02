@@ -199,3 +199,10 @@ def test_preview_push_now_and_forget(tmp_path):
                 names = {k.name for k in repo.list_containers(c)}
             assert "removed-for-good" not in names
             assert names  # the running ones are untouched
+            with contextlib.closing(db.connect(s.db_path)) as c:
+                repo.save_container_memory(c, {(sid, "gone-1"): 3, (sid, "gone-2"): 3})
+            r = client.post("/containers/forget-gone", follow_redirects=False)
+            assert r.status_code == 303
+            with contextlib.closing(db.connect(s.db_path)) as c:
+                after = {k.name for k in repo.list_containers(c)}
+            assert not {"gone-1", "gone-2"} & after and after

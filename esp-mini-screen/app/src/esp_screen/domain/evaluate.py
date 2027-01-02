@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from fnmatch import fnmatchcase
 
 from esp_screen.domain.model import (
     Container,
@@ -77,6 +78,25 @@ def row_for(
         level(item.mem_pct, t),
         updates_level(item.updates) if show_updates else None,
     )
+
+
+def split_ignored(
+    containers: Sequence[Container], patterns: Sequence[str]
+) -> tuple[tuple[Container, ...], tuple[Container, ...]]:
+    """(kept, ignored): containers whose image or name matches a pattern are never learned
+    or counted.
+
+    For short-lived containers, e.g. CI jobs started from a local image. Patterns are exact
+    names or shell-style wildcards, matched against the image (`myjob:local`, `*:local`) and
+    the container name (`myjob-*`); case-sensitive, like Docker.
+    """
+    if not patterns:
+        return tuple(containers), ()
+    kept, ignored = [], []
+    for c in containers:
+        hit = any(fnmatchcase(c.name, p) or (c.image and fnmatchcase(c.image, p)) for p in patterns)
+        (ignored if hit else kept).append(c)
+    return tuple(kept), tuple(ignored)
 
 
 @dataclass(frozen=True)

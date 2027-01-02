@@ -364,3 +364,48 @@ def test_system_deleted_from_beszel_forgets_its_containers(tmp_path):
     assert runner.plan.card is None
     assert "docker-host" not in names
     assert containers and all(k.system_name != "docker-host" for k in containers)
+
+
+def _set(s, key, value):
+    with contextlib.closing(db.connect(s.db_path)) as conn:
+        repo.set_setting(conn, key, value)
+
+
+def _known(s):
+    with contextlib.closing(db.connect(s.db_path)) as conn:
+        return {k.name for k in repo.list_containers(conn)}
+
+
+def test_ignored_image_is_never_expected(tmp_path):
+    """Short-lived job containers (e.g. CI) come and go without alerts."""
+    hub, screen, clock = FakeHub(), FakeScreen(), Clock()
+
+    def world(i):
+        clock.advance()
+        if i == 0:
+            hub.remove_container("docker-host", "app-a")
+
+    with screen.serve() as url:
+        s = setup(tmp_path, url)
+        _set(s, "ignore_images", ["app-a:local"])
+        runner = Runner(s, now=clock, beszel_transport=hub.transport)
+        run_ticks(runner, clock, 4, between=world)
+        assert "app-a" not in _known(s)
+    assert runner.last_status.down_containers == ()
+    assert runner.plan.card is None
+
+
+def test_container_learned_before_the_ignore_is_forgotten_when_seen(tmp_path):
+    hub, screen, clock = FakeHub(), FakeScreen(), Clock()
+    with screen.serve() as url:
+        s = setup(tmp_path, url)
+        runner = Runner(s, now=clock, beszel_transport=hub.transport)
+        run_ticks(runner, clock, 1)
+        assert "app-a" in _known(s)
+        total = runner.last_status.containers.total
+        _set(s, "ignore_images", ["app-*"])  # matches by name too
+        runner = Runner(s, now=clock, beszel_transport=hub.transport)
+        clock.advance()
+        run_ticks(runner, clock, 1)
+        assert "app-a" not in _known(s)
+    assert runner.last_status.containers.total < total

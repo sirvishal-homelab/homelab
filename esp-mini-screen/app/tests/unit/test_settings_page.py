@@ -80,3 +80,14 @@ def test_update_dot_setting_defaults_on(migrated):
         repo.set_setting(c, "show_updates", False)
     out = html(migrated, fake_runner())
     assert 'name="show_updates" value="1" >' in out
+
+
+def test_ignore_images_field_and_forget_all(migrated):
+    with contextlib.closing(db.connect(migrated.db_path)) as c:
+        repo.set_setting(c, "ignore_images", ["labjob:local", "labjob-*"])
+    out = html(migrated, fake_runner())
+    assert 'name="ignore_images" value="labjob:local, labjob-*"' in out
+    assert 'action="/containers/forget-gone"' not in out  # only one gone container
+    with contextlib.closing(db.connect(migrated.db_path)) as c:
+        repo.save_container_memory(c, {("id-a", "old2"): 3})
+    assert 'action="/containers/forget-gone"' in html(migrated, fake_runner())

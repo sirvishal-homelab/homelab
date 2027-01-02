@@ -96,6 +96,10 @@ returns or is dismissed on the Settings page ("forget"), or is ticked "allowed t
 **Deleted systems (F-19, 0.6.0):** after each good read, containers of systems no longer in
 Beszel are dropped from `known_containers`, and such systems leave `systems` unless they are a
 focus system (kept, drawn NOT FOUND). Skipped when Beszel reports no systems at all (ADR-0005).
+**Ignored containers (F-20, 0.7.0):** setting `ignore_images` (list of patterns, `fnmatch`,
+case-sensitive) matched against each container's `image` and `name`. Matches are removed from
+the snapshot before the expected-container rule runs and deleted from `known_containers` if
+they were learned before (ADR-0006).
 Tiles: Containers = running / expected; Other systems = up / non-paused systems that are not focus rows, with "n paused" beside it.
 
 ## 5. Screens
@@ -144,7 +148,7 @@ upgrade; after that the page owns them and the variable is ignored. Times on the
 
 | Table | Columns |
 |-------|---------|
-| `settings` | key, value (JSON). Keys: `device_url`, `warn_pct`, `crit_pct`, `poll_s`, `alert_flip_s`, `unreachable_grace_min`, `container_missing_polls`, `show_updates` (0.5.0; absent = on, no migration) |
+| `settings` | key, value (JSON). Keys: `device_url`, `warn_pct`, `crit_pct`, `poll_s`, `alert_flip_s`, `unreachable_grace_min`, `container_missing_polls`, `show_updates` (0.5.0; absent = on, no migration), `ignore_images` (0.7.0; list, absent = none) |
 | `systems` | beszel_id (PK), beszel_name, display_name, focus_order (null = not focus), ignore_alerts, first_seen, last_seen |
 | `known_containers` | system_id, name, allowed_to_stop, last_running, missing_polls (PK system_id + name) |
 | `push_state` | id = 1, last_hash, last_push_at, last_result, last_error |

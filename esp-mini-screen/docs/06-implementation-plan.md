@@ -18,7 +18,7 @@ flowchart LR
 | 1 Verify device | `03-device-api.md` (upload and set verified on V9.0.50) | Done 2026-11-14 |
 | 2 Requirements | `04-requirements.md` | Agreed 2026-11-14 |
 | 3 Design and plan | `05`, `06`, `07`, ADR-0001 to 0003 | Signed off 2026-11-15 |
-| 4 Build | Slices below | S-0 to S-4b done (0.5.0 installed); S-4c built (0.6.0); S-5 next |
+| 4 Build | Slices below | S-0 to S-4b done (0.5.0 installed); S-4c installed (0.6.0); S-4d built (0.7.0); S-5 next |
 
 ## Gate checklist (all must be ticked before any code in `app/`)
 
@@ -89,12 +89,20 @@ Each slice ends with a check on the real screen or the real hub. Each is one pul
 - Verified 2026-11-21: `systemctl restart beszel-agent` after updating re-runs the check, so the
   dot clears within a minute instead of waiting for the hourly check.
 
-### S-4c Forget deleted systems: **built 2027-01-01** (0.6.0; F-19, ADR-0005)
+### S-4c Forget deleted systems: **done 2027-01-01** (0.6.0 installed; 10 deleted systems forgotten on first read)
 
 - After each good Beszel read, forget containers of systems that are no longer in Beszel, and
   drop those systems from the settings page unless they are a focus system.
 - **Done when:** a system deleted by the registration automation leaves no "container gone"
   card and no entry under "Remove containers that are gone for good".
+
+### S-4d Ignore short-lived containers: **built 2027-01-02** (0.7.0; F-20, ADR-0006)
+
+- "Ignore containers" under Tuning: image or container names, comma separated, `*` wildcards.
+  Matching containers are never expected or counted; ones learned before are forgotten.
+- "Forget all N" button on the gone-containers list, for clearing what is already there.
+- **Done when:** the CI runner's job containers start and finish without a card, the Containers
+  tile does not move, and the gone list stays empty.
 
 ### S-5 Operate
 

@@ -147,3 +147,11 @@ def test_pending_updates_from_recorded_hub():
 def test_odd_update_counts_hide_the_dot_not_the_screen(pu, expected):
     rec = {"id": "s1", "name": "n", "status": "up", "info": {"cpu": 1, "mp": 2, "pu": pu}}
     assert to_system(rec).updates == expected
+
+
+def test_container_image_is_read_and_optional():
+    from esp_screen.beszel.client import to_container
+
+    assert to_container({"system": "s", "name": "n", "image": "app:local"}).image == "app:local"
+    assert to_container({"system": "s", "name": "n"}).image == ""
+    assert to_container({"system": "s", "name": "n", "image": 7}).image == ""

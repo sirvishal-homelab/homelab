@@ -85,3 +85,11 @@ def test_allowed_containers():
 def test_update_dot_checkbox():
     assert parse(form(), SYSTEMS).show_updates is False  # unticked boxes are not sent
     assert parse(form(show_updates="1"), SYSTEMS).show_updates is True
+
+
+def test_ignore_images_list():
+    parsed = parse(form(ignore_images=" labjob:local, labjob-* ,,labjob:local"), SYSTEMS)
+    assert parsed.ignore_images == ["labjob:local", "labjob-*"]
+    assert parse(form(), SYSTEMS).ignore_images == []
+    many = ",".join(f"img{i}" for i in range(21))
+    assert not parse(form(ignore_images=many), SYSTEMS).ok

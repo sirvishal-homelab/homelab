@@ -78,6 +78,12 @@ curl -s http://localhost:8081/healthz     # "status":"ok"; "screen": {"last_resu
 docker compose logs --tail=50 esp-screen  # migrations applied, "start-up frame shown on the screen"
 ```
 
+**After S-4d (0.7.0):** no `.env` change, no migration. On the settings page, Tuning, fill in
+"Ignore containers" with the image or name pattern of short-lived job containers (for example
+`myjob:local, myjob-*`) and Save. Then click "Forget all" under "Remove containers that are gone
+for good" once, to clear the job containers remembered before the upgrade. To check: start a job
+container; it should not change the Containers tile or appear in the gone list.
+
 **After S-4c (0.6.0):** no `.env` change. Systems deleted from Beszel are forgotten on the next
 read: their containers stop counting as expected and leave the "Remove containers that are gone
 for good" list, and the log says `forgot N container(s) and M system(s) no longer in Beszel`.

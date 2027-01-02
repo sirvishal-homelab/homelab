@@ -5,7 +5,7 @@ screen driven by an ESP8266 or ESP32, sold as a "WiFi weather clock") so that it
 in this homelab and home.
 
 > **Status: running.** Homelab status screen fed by Beszel on a SmallTV-Ultra (stock firmware
-> Ultra-V9.0.50, nothing flashed). App 0.5.0 on the Terminus container (0.6.0 built): live overview, alert
+> Ultra-V9.0.50, nothing flashed). App 0.6.0 on the Terminus container (0.7.0 built): live overview, alert
 > cards, settings page, update dots. Next: S-5 (operate and verify, `docs/06`).
 
 ## Repository layout
@@ -25,7 +25,7 @@ esp-mini-screen/
     ├── 07-install-and-upgrade.md  Install, upgrade, rollback on the Terminus container (partly verified)
     ├── 08-beszel-api.md       Beszel 0.21.2 fields and findings (S-0)
     ├── assets/                Mock-ups (sample data) and their generator
-    └── decisions/             Architecture Decision Records (0001-0005 accepted)
+    └── decisions/             Architecture Decision Records (0001-0006 accepted)
 app/                           The status-screen service (Python, Docker); see app/README.md
 ```
 
